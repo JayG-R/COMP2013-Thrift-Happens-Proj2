@@ -3,7 +3,7 @@ import express, { type Express } from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import "dotenv/config";
-import clothesItem from "./models/clothesItem";
+import ClothesItem from "./models/clothesItem";
 
 //Main variables
 const server: Express = express();
@@ -29,3 +29,21 @@ mongoose
   .catch((error) => console.log(error));
 
 //Routes
+
+//Index route (/)
+server.get("/", (request, response) => {
+  response.send("Server is Live");
+});
+
+//GET data API route
+server.get("/data", async (request, response) => {
+  try {
+    const data = await ClothesItem.find(); //grab all entries from DB
+    response.status(200).send(data); //send OK response coupled with data
+    // 200: OK (response for successful request)
+  } catch (error) {
+    console.log(error);
+    response.status(500).send(error);
+    // 500: Server Error
+  }
+});

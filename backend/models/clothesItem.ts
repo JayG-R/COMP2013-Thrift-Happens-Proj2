@@ -50,8 +50,4 @@ const clothesItemSchema = new mongoose.Schema({
   },
 });
 
-export default mongoose.model(
-  "ClothesItems",
-  clothesItemSchema,
-  "clothesItems",
-);
+export default mongoose.model("ClothesItem", clothesItemSchema, "clothesItems");
