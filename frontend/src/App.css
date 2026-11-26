@@ -196,6 +196,17 @@
   padding: 5px;
   margin: 5px;
 }
+.ItemDescription {
+  color: rgb(95, 99, 119);
+  font-size: 0.75rem;
+  width: 140px;
+  font-style: italic;
+  border-top-style: dotted;
+  border-bottom-style: dotted;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  padding-bottom: 3px;
+}
 
 .ItemsContainer {
   width: 70%;

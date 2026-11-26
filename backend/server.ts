@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import cors from "cors";
 import "dotenv/config";
 import ClothesItem from "./models/clothesItem";
+import clothesItem from "./models/clothesItem";
 
 //Main variables
 const server: Express = express();
@@ -80,7 +81,39 @@ server.post("/data", async (request, response) => {
   try {
     await newArticle.save();
     response.status(201).send({
-      masseage: `The new item with id ${id} has been added successfully`,
+      message: `The new item with id ${id} has been added successfully`,
+    });
+  } catch (error) {
+    console.log(error);
+    response.status(500).send(error);
+  }
+});
+
+//DELETE Route to delete a clothes article by id
+server.delete("/data/:id", async (request, response) => {
+  const id = Number(request.params.id);
+  //since params converts to string it must be reconverted to number,
+  //to abide model schema
+  try {
+    await ClothesItem.findOneAndDelete({ id });
+    response.status(201).send({
+      message: `The new item with id ${id} has been deleted successfully`,
+    });
+  } catch (error) {
+    console.log(error);
+    response.status(500).send(error);
+  }
+});
+
+//PATCH Route to edit one clothes article by id
+server.patch("/data/:id", async (request, response) => {
+  const id = Number(request.params.id);
+  const clothesArticle = request.body;
+
+  try {
+    await clothesItem.findOneAndUpdate({ id }, { ...clothesArticle });
+    response.status(201).send({
+      message: `The new item with id ${id} has been updated successfully`,
     });
   } catch (error) {
     console.log(error);
