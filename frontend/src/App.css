@@ -182,6 +182,17 @@
     border-right-color: var(--border);
   }
 }
+.FormComponent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  width: 300px;
+  line-height: 1.5rem;
+  padding: 5px;
+  margin: 5px;
+}
 
 .ItemCard {
   display: flex;

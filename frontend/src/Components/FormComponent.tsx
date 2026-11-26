@@ -18,7 +18,7 @@ export default function FormComponent({
   handleOnChange,
 }: FormComponentProps) {
   return (
-    <div>
+    <div className="FormComponent">
       <form action="" onSubmit={handleOnSubmit}>
         <label htmlFor="name">Name: </label>
         <input
