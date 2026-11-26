@@ -236,7 +236,6 @@ export default function ThriftHappensApp() {
           })
           .then((response) => setResponseMessage(response.data.message))
           .then(() => getProductsFromDB());
-        //await getProductsFromDB();
         setClothesArticle({
           id: -1,
           name: "",
@@ -262,6 +261,20 @@ export default function ThriftHappensApp() {
           )
           .then((response) => setResponseMessage(response.data.message))
           .then(() => getProductsFromDB());
+        //set clothes article added here to so the form will return to default after edits as well
+        setClothesArticle({
+          id: -1,
+          name: "",
+          image: "",
+          fit: "men",
+          category: "hoodie",
+          size: "M",
+          color: "",
+          description: "",
+          price: 0,
+          quantity: 0,
+          itemQuantity: 0,
+        });
       } catch (error) {
         console.log(error);
       }
