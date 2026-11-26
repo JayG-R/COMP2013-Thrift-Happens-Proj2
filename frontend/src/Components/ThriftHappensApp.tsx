@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect, type ChangeEvent, type SubmitEvent } from "react";
 import type { ClothingProduct } from "../data/data";
 import ItemsContainer from "./ItemsContainer";
 import NavBar from "./NavBar";
 import CheckoutContainer from "./CheckoutContainer";
+import axios from "axios";
+import FormComponent from "./FormComponent";
 
-interface ThriftHappensAppProps {
-  products: ClothingProduct[];
-}
+//interface ThriftHappensAppProps {
+// products: ClothingProduct[];
+//}
 
 export interface ItemsContainerProps {
   products: ClothingProduct[];
@@ -48,16 +50,72 @@ export interface CheckoutContainerProps {
   handleEmptyCheckout: () => void;
 }
 
-export default function ThriftHappensApp({ products }: ThriftHappensAppProps) {
-  const [itemsQuantity, setItemsQuantity] = useState<ItemsQuantity[]>(
-    products.map((prod) => ({
-      id: prod.id,
-      userQuantity: 0,
-      remainQuantity: prod.quantity,
-    })),
-  );
+export interface FormComponentProps {
+  clothesArticle: ClothingProduct;
+  responseMessage: string;
+  handleOnSubmit: (e: SubmitEvent<HTMLFormElement>) => void;
+  handleOnChange: (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+  ) => void;
+}
 
+export default function ThriftHappensApp() {
+  const [products, setProducts] = useState<ClothingProduct[]>([]);
+  const [itemsQuantity, setItemsQuantity] = useState<ItemsQuantity[]>({});
   const [checkoutItems, setCheckoutItems] = useState<CheckoutItem[]>([]);
+  const [responseMessage, setResponseMessage] = useState<string>("");
+  const [clothesArticle, setClothesArticle] = useState<ClothingProduct>({
+    id: -1,
+    name: "",
+    image: "",
+    fit: "men",
+    category: "hoodie",
+    size: "M",
+    color: "",
+    description: "",
+    price: 0,
+    quantity: 0,
+    itemQuantity: 0,
+  });
+
+  async function getProductsFromDB() {
+    try {
+      const { data } = await axios.get("http://localhost:3000/data");
+      setProducts(
+        data.sort((a: ClothingProduct, b: ClothingProduct) => b.id - a.id),
+      );
+      setItemsQuantity(
+        data.map((product: ClothingProduct) => ({
+          id: product.id,
+          userQuantity: 0,
+          remainQuantity: product.quantity,
+        })),
+      );
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  useEffect(() => {
+    async function getProductsFromDB() {
+      try {
+        const { data } = await axios.get("http://localhost:3000/data");
+        setProducts(
+          data.sort((a: ClothingProduct, b: ClothingProduct) => b.id - a.id),
+        );
+        setItemsQuantity(
+          data.map((product: ClothingProduct) => ({
+            id: product.id,
+            userQuantity: 0,
+            remainQuantity: product.quantity,
+          })),
+        );
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    getProductsFromDB();
+  }, []);
 
   function handleAdjustQuantityCounter(
     id: number,
@@ -153,6 +211,48 @@ export default function ThriftHappensApp({ products }: ThriftHappensAppProps) {
     0,
   );
 
+  async function handleOnSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    //if input on form is a brand new article, use POST route to create new clothing article
+    if (clothesArticle.id === -1) {
+      try {
+        await axios
+          .post("http://localhost:3000/data", {
+            ...clothesArticle,
+            id: parseInt((Math.random() * 1000 + 50).toFixed(0)),
+          })
+          .then((response) => setResponseMessage(response.data.message));
+        await getProductsFromDB();
+        setClothesArticle({
+          id: -1,
+          name: "",
+          image: "",
+          fit: "men",
+          category: "hoodie",
+          size: "M",
+          color: "",
+          description: "",
+          price: 0,
+          quantity: 0,
+          itemQuantity: 0,
+        });
+      } catch (error) {
+        console.log(error);
+      }
+    }
+  }
+
+  function handleOnChange(
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+  ) {
+    const { name, value } = e.target;
+    const numericFields = ["id", "price", "quantity", "itemQuantity"];
+    setClothesArticle((prevArticle) => ({
+      ...prevArticle,
+      [name]: numericFields.includes(name) ? Number(value) : value,
+    }));
+  }
+
   return (
     <div>
       <NavBar />
@@ -168,6 +268,12 @@ export default function ThriftHappensApp({ products }: ThriftHappensAppProps) {
           checkoutTotal={checkoutTotal}
           handleRemoveFromCheckout={handleRemoveFromCheckout}
           handleEmptyCheckout={handleEmptyCheckout}
+        />
+        <FormComponent
+          clothesArticle={clothesArticle}
+          responseMessage={responseMessage}
+          handleOnSubmit={handleOnSubmit}
+          handleOnChange={handleOnChange}
         />
       </div>
     </div>
