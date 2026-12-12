@@ -63,7 +63,7 @@ export interface FormComponentProps {
 
 export default function ThriftHappensApp() {
   const [products, setProducts] = useState<ClothingProduct[]>([]);
-  const [itemsQuantity, setItemsQuantity] = useState<ItemsQuantity[]>({});
+  const [itemsQuantity, setItemsQuantity] = useState<ItemsQuantity[]>([]); //changed ({}) to ([])
   const [checkoutItems, setCheckoutItems] = useState<CheckoutItem[]>([]);
   const [responseMessage, setResponseMessage] = useState<string>("");
   const [clothesArticle, setClothesArticle] = useState<ClothingProduct>({

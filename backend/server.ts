@@ -2,14 +2,16 @@
 import express, { type Express } from "express";
 import mongoose from "mongoose";
 import cors from "cors";
+import jwt from "jsonwebtoken";
+import bcrypt from "bcrypt";
 import "dotenv/config";
 import ClothesItem from "./models/clothesItem";
-import clothesItem from "./models/clothesItem";
+import User from "./models/user";
 
 //Main variables
 const server: Express = express();
 const port: number = 3000;
-const { MONGO_URI } = process.env;
+const { MONGO_URI, JWT_SECRET } = process.env;
 
 //Middleware
 server.use(express.urlencoded({ extended: true }));
@@ -17,7 +19,7 @@ server.use(express.json());
 server.use(cors());
 
 //Connection
-if (!MONGO_URI) {
+if (!MONGO_URI || !JWT_SECRET) {
   throw new Error("MongoDB URI missing from .env file");
 }
 mongoose
@@ -111,10 +113,72 @@ server.patch("/data/:id", async (request, response) => {
   const clothesArticle = request.body;
 
   try {
-    await clothesItem.findOneAndUpdate({ id }, { ...clothesArticle });
+    await ClothesItem.findOneAndUpdate({ id }, { ...clothesArticle });
     response.status(201).send({
       message: `The new item with id ${id} has been updated successfully`,
     });
+  } catch (error) {
+    console.log(error);
+    response.status(500).send(error);
+  }
+});
+
+//POST register route to create new users
+server.post("/register", async (request, response) => {
+  const { username, password } = request.body;
+  try {
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const newUser = new User({
+      username,
+      password: hashedPassword,
+      role: "customer",
+    });
+    await newUser.save();
+
+    response.status(200).send({ message: `User ${username} has been created` });
+  } catch (error) {
+    if (
+      error instanceof mongoose.mongo.MongoServerError &&
+      error.code === 11000
+    ) {
+      return response.status(409).send({ message: "Username already exists" });
+    }
+  }
+});
+
+//POST login route to authenticate users by finding their username
+//then comparing their hash password w the password they entered to login
+
+server.post("/login", async (request, response) => {
+  const { username, password } = request.body;
+  try {
+    //first check for username in db
+    const loginUser = await User.findOne({ username });
+    if (!loginUser) {
+      return response
+        .status(400)
+        .send({ message: "Incorrect username or password" });
+    }
+
+    //if user exists, check if password matches password in db
+    const matchPassword = await bcrypt.compare(password, loginUser.password);
+    if (!matchPassword) {
+      return response
+        .status(400)
+        .send({ message: "Incorrect username or password" });
+    }
+
+    //user is authenticated, create unique jwt token to confirm the authenticity of the user
+    const jwtToken = jwt.sign(
+      { id: loginUser._id, username, role: loginUser.role },
+      JWT_SECRET,
+      {
+        expiresIn: "1h",
+      },
+    );
+    return response
+      .status(200)
+      .send({ message: "User is Authenticated", token: jwtToken });
   } catch (error) {
     console.log(error);
     response.status(500).send(error);
