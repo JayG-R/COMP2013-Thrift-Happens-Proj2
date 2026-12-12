@@ -7,6 +7,7 @@ import bcrypt from "bcrypt";
 import "dotenv/config";
 import ClothesItem from "./models/clothesItem";
 import User from "./models/user";
+import { authenticateUser, requireAdmin } from "./middleware/authMiddleware";
 
 //Main variables
 const server: Express = express();
@@ -52,76 +53,91 @@ server.get("/data", async (request, response) => {
 });
 
 //POST Route to add clothing item to DB
-server.post("/data", async (request, response) => {
-  const {
-    id,
-    name,
-    image,
-    fit,
-    category,
-    size,
-    color,
-    description,
-    price,
-    quantity,
-    itemQuantity,
-  } = request.body;
-  const newArticle = new ClothesItem({
-    id,
-    name,
-    image,
-    fit,
-    category,
-    size,
-    color,
-    description,
-    price,
-    quantity,
-    itemQuantity,
-  });
-
-  try {
-    await newArticle.save();
-    response.status(201).send({
-      message: `The new item with id ${id} has been added successfully`,
+server.post(
+  "/data",
+  authenticateUser,
+  requireAdmin,
+  async (request, response) => {
+    const {
+      id,
+      name,
+      image,
+      fit,
+      category,
+      size,
+      color,
+      description,
+      price,
+      quantity,
+      itemQuantity,
+    } = request.body;
+    const newArticle = new ClothesItem({
+      id,
+      name,
+      image,
+      fit,
+      category,
+      size,
+      color,
+      description,
+      price,
+      quantity,
+      itemQuantity,
     });
-  } catch (error) {
-    console.log(error);
-    response.status(500).send(error);
-  }
-});
+
+    try {
+      await newArticle.save();
+      response.status(201).send({
+        message: `The new item with id ${id} has been added successfully`,
+      });
+    } catch (error) {
+      console.log(error);
+      response.status(500).send(error);
+    }
+  },
+);
 
 //DELETE Route to delete a clothes article by id
-server.delete("/data/:id", async (request, response) => {
-  const id = Number(request.params.id);
-  //since params converts to string it must be reconverted to number,
-  //to abide model schema
-  try {
-    await ClothesItem.findOneAndDelete({ id });
-    response.status(201).send({
-      message: `The new item with id ${id} has been deleted successfully`,
-    });
-  } catch (error) {
-    console.log(error);
-    response.status(500).send(error);
-  }
-});
+server.delete(
+  "/data/:id",
+  authenticateUser,
+  requireAdmin,
+  async (request, response) => {
+    const id = Number(request.params.id);
+    //since params converts to string it must be reconverted to number,
+    //to abide model schema
+    try {
+      await ClothesItem.findOneAndDelete({ id });
+      response.status(201).send({
+        message: `The new item with id ${id} has been deleted successfully`,
+      });
+    } catch (error) {
+      console.log(error);
+      response.status(500).send(error);
+    }
+  },
+);
 
 //PATCH Route to edit one clothes article by id
-server.patch("/data/:id", async (request, response) => {
-  const id = Number(request.params.id);
-  const clothesArticle = request.body;
+server.patch(
+  "/data/:id",
+  authenticateUser,
+  requireAdmin,
+  async (request, response) => {
+    const id = Number(request.params.id);
+    const clothesArticle = request.body;
 
-  try {
-    await ClothesItem.findOneAndUpdate({ id }, { ...clothesArticle });
-    response.status(201).send({
-      message: `The new item with id ${id} has been updated successfully`,
-    });
-  } catch (error) {
-    console.log(error);
-    response.status(500).send(error);
-  }
-});
+    try {
+      await ClothesItem.findOneAndUpdate({ id }, { ...clothesArticle });
+      response.status(201).send({
+        message: `The new item with id ${id} has been updated successfully`,
+      });
+    } catch (error) {
+      console.log(error);
+      response.status(500).send(error);
+    }
+  },
+);
 
 //POST register route to create new users
 server.post("/register", async (request, response) => {
