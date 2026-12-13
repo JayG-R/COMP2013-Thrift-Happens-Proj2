@@ -23,7 +23,7 @@ function App() {
             <Route path="/shop" element={<CustomerPage />} />
           </Route>
           <Route element={<PrivateRoute requiredRole="admin" />}>
-            <Route path="/shop" element={<AdminPage />} />
+            <Route path="/admin" element={<AdminPage />} />
           </Route>
           <Route path="/not-authorized" element={<NotAuthorizedPage />} />
           <Route path="*" element={<PageNotFound />} />

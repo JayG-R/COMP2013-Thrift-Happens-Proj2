@@ -36,14 +36,15 @@ export interface AuthToken extends JwtPayload {
 }
 
 export interface ItemsContainerProps {
+  mode: CardMode;
   products: ClothingProduct[];
-  itemsQuantity: ItemsQuantity[];
-  handleAdjustQuantityCounter: (
+  itemsQuantity?: ItemsQuantity[];
+  handleAdjustQuantityCounter?: (
     id: number,
     delta: number,
     quantity: number,
   ) => void;
-  handleAddToCheckout: (
+  handleAddToCheckout?: (
     id: number,
     image: string,
     name: string,
@@ -51,8 +52,8 @@ export interface ItemsContainerProps {
     userQuantity: number,
     price: number,
   ) => void;
-  handleDeleteItem: (id: number) => void;
-  handleEditItem: (id: number) => void;
+  handleDeleteItem?: (id: number) => void;
+  handleEditItem?: (id: number) => void;
 }
 
 export interface ItemsQuantity {
@@ -85,3 +86,5 @@ export interface FormComponentProps {
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
   ) => void;
 }
+
+export type CardMode = "public" | "admin" | "customer";

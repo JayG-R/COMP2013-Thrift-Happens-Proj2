@@ -1,3 +1,10 @@
+import NavBar from "./NavBar";
+
 export default function HomePage() {
-  return <h1>Under Construction</h1>;
+  return (
+    <div>
+      <NavBar />
+      <h1>Welcome to Thrift Happens</h1>
+    </div>
+  );
 }
