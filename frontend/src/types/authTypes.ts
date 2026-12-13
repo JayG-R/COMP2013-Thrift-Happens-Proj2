@@ -1,5 +1,6 @@
 import type { JwtPayload } from "jwt-decode";
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, SubmitEvent } from "react";
+import type { ClothingProduct } from "../data/data";
 
 export interface AuthFormData {
   username: string;
@@ -21,7 +22,7 @@ export interface useAuthFormReturn {
   handleOnSubmit: (e: ChangeEvent<HTMLFormElement>) => void;
 }
 
-export interface FormComponentProps extends useAuthFormReturn {
+export interface AuthFormComponentProps extends useAuthFormReturn {
   currentPage: string;
   nextPage: AuthMode;
 }
@@ -32,4 +33,55 @@ export interface AuthToken extends JwtPayload {
   id: string;
   username: string;
   role: UserRole;
+}
+
+export interface ItemsContainerProps {
+  products: ClothingProduct[];
+  itemsQuantity: ItemsQuantity[];
+  handleAdjustQuantityCounter: (
+    id: number,
+    delta: number,
+    quantity: number,
+  ) => void;
+  handleAddToCheckout: (
+    id: number,
+    image: string,
+    name: string,
+    quantity: number,
+    userQuantity: number,
+    price: number,
+  ) => void;
+  handleDeleteItem: (id: number) => void;
+  handleEditItem: (id: number) => void;
+}
+
+export interface ItemsQuantity {
+  id: number;
+  userQuantity: number;
+  remainQuantity: number;
+}
+
+export interface CheckoutItem {
+  id: number;
+  name: string;
+  price: number;
+  userQuantity: number;
+  quantity: number;
+  image: string;
+}
+
+export interface CheckoutContainerProps {
+  checkoutItems: CheckoutItem[];
+  checkoutTotal: number;
+  handleRemoveFromCheckout: (id: number) => void;
+  handleEmptyCheckout: () => void;
+}
+
+export interface FormComponentProps {
+  clothesArticle: ClothingProduct;
+  responseMessage: string;
+  handleOnSubmit: (e: SubmitEvent<HTMLFormElement>) => void;
+  handleOnChange: (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+  ) => void;
 }
