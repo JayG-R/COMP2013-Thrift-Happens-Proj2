@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { ClothingProduct } from "../data/data";
 import type { ItemsQuantity, CheckoutItem } from "../types/authTypes";
 
-export default function useCart(products: ClothingProduct) {
+export default function useCart(products: ClothingProduct[]) {
   const [itemsQuantity, setItemsQuantity] = useState<ItemsQuantity[]>([]);
   const [checkoutItems, setCheckoutItems] = useState<CheckoutItem[]>([]);
   const [previousProducts, setPreviousProducts] = useState(products);
